@@ -1,0 +1,11 @@
+{
+  "title": "Code for: Machine Learning Early Prediction of Heatwaves in Southeastern Anatolia: Comparing Local and Large-Scale Precursors",
+  "upload_type": "software",
+  "description": "Python code and result files for 1–7-day heatwave prediction in nine provinces of Southeastern Anatolia, Türkiye (1981–2024). The pipeline covers data download (ERA5-Land, ERA5 pressure levels, NASA POWER, GHCN-Daily), leakage-free heatwave labelling, five machine learning models with persistence, simple logistic regression and climatology baselines, paired block-bootstrap significance tests with Holm correction, calibration, SHAP and group permutation importance, detrended synoptic composites with a year-shuffling Monte Carlo test, warming-trend robustness tests, station validation and sensitivity analyses.",
+  "creators": [
+    {"name": "Talan, Tarık", "affiliation": "Gaziantep Islam Science and Technology University", "orcid": "0000-0002-5371-4520"},
+    {"name": "Balcı, Ahmet", "affiliation": "Gaziantep Islam Science and Technology University", "orcid": "0009-0005-8084-0994"}
+  ],
+  "keywords": ["heatwave", "early warning", "machine learning", "ERA5-Land", "500 hPa geopotential height", "XAI", "Southeastern Anatolia"],
+  "access_right": "open"
+}

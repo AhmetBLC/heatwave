@@ -43,6 +43,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src.common import ROOT, get_logger, load_config
+from src.figlang import fig_dir, localize
 
 warnings.filterwarnings("ignore")
 META = ["date", "point_id", "year", "in_event"]
@@ -94,7 +95,7 @@ def style(ax):
 
 
 def save(fig, name):
-    d = ROOT / "figures"; d.mkdir(exist_ok=True)
+    localize(fig); d = fig_dir(ROOT)
     fig.savefig(d / f"{name}.png", dpi=300, bbox_inches="tight"); fig.savefig(d / f"{name}.pdf", bbox_inches="tight")
     plt.close(fig)
 

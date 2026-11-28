@@ -1,21 +1,23 @@
 cff-version: 1.2.0
-message: "Bu kodu kullanırsanız lütfen aşağıdaki şekilde atıf yapın."
-title: "heatwave: Güneydoğu Anadolu'da sıcak hava dalgalarının makine öğrenmesiyle tahmini"
+message: "If you use this code, please cite it as below."
+title: "Code for: Machine Learning Early Prediction of Heatwaves in Southeastern Anatolia: Comparing Local and Large-Scale Precursors"
 type: software
 authors:
+  - family-names: "Talan"
+    given-names: "Tarık"
+    orcid: "https://orcid.org/0000-0002-5371-4520"
+    affiliation: "Gaziantep Islam Science and Technology University"
   - family-names: "Balcı"
     given-names: "Ahmet"
     orcid: "https://orcid.org/0009-0005-8084-0994"
-    affiliation: "Gaziantep İslam Bilim ve Teknoloji Üniversitesi"
-  - family-names: "Aslan"
-    given-names: "Zülfikar"
-    affiliation: "Gaziantep İslam Bilim ve Teknoloji Üniversitesi"
+    affiliation: "Gaziantep Islam Science and Technology University"
 repository-code: "https://github.com/AhmetBLC/heatwave"
 license: MIT
 version: "1.0.0"
-date-released: "2026-11-10"
+date-released: "2026-11-28"
 keywords:
   - heatwave
+  - early warning
   - machine learning
   - ERA5-Land
   - SHAP

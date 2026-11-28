@@ -17,6 +17,7 @@ import pandas as pd
 from matplotlib.ticker import FuncFormatter, MultipleLocator
 
 from src.common import ROOT
+from src.figlang import fig_dir, localize
 
 INK, INK2, GRID, MUTED, ACCENT, ACCENT2 = "#0b0b0b", "#52514e", "#e6e5e1", "#a3a29b", "#2a78d6", "#eb6834"
 R = ROOT / "results" / "revision"
@@ -34,7 +35,7 @@ def style(ax, axis="x"):
 
 
 def save(fig, name):
-    d = ROOT / "figures"; d.mkdir(exist_ok=True)
+    localize(fig); d = fig_dir(ROOT)
     fig.savefig(d / f"{name}.png", dpi=300, bbox_inches="tight"); fig.savefig(d / f"{name}.pdf", bbox_inches="tight")
     plt.close(fig)
 

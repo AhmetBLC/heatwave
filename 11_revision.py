@@ -480,12 +480,30 @@ def opt_models(weighted, pos_w):
     return out
 
 
+ALT_FEATURES = None      # --alt-features: alternatif bölünme için 09'un ürettiği öznitelikler (eğitim 1981-2004 klimatolojisi)
+TREE_SPLITS = None       # --tree-splits: "ana", "alt" ya da ikisi
+
+
 def sec_trees(cfg, F, feats, log, boot):
-    """Majör 10."""
+    """Majör 10. Alternatif bölünme, Tablo 7 ile tutarlı olsun diye 09'daki tam işlem zincirinin
+    özniteliklerini (anomaliler 1981-2004 eğitim klimatolojisine göre) kullanır (--alt-features)."""
     rows, oor = [], []
     splits = {"ana (test 2017-2024)": cfg["split"],
               "alternatif (test 2011-2016)": {"train": [1981, 2004], "val": [2005, 2010], "test": [2011, 2016]}}
+    if TREE_SPLITS:
+        splits = {k: v for k, v in splits.items() if (k.startswith("ana") and "ana" in TREE_SPLITS)
+                  or (k.startswith("alt") and "alt" in TREE_SPLITS)}
+    F_main, feats_main = F, feats
     for sname, s in splits.items():
+        F, feats = F_main, feats_main
+        if sname.startswith("alt"):
+            if ALT_FEATURES:
+                F = pd.read_csv(ALT_FEATURES, parse_dates=["date"])
+                yc = [c for c in F.columns if c.startswith("y") and c[1:].isdigit()]
+                feats = [c for c in F.columns if c not in META and c not in yc]
+                log.info("trees: alternatif bölünme öznitelikleri %s (%d öznitelik)", ALT_FEATURES, len(feats))
+            else:
+                log.warning("trees: --alt-features verilmedi; alternatif bölünme ana özniteliklerle (1981-2010 klimatolojisi) çalışıyor")
         for y in TARGETS:
             D = F[F[y].notna()].copy(); D[y] = D[y].astype(int)
             tr, va, te = split(D, s); trva = pd.concat([tr, va])
@@ -523,8 +541,27 @@ def sec_trees(cfg, F, feats, log, boot):
                             "top_features": json.dumps(out.mean().sort_values(ascending=False).head(8).round(4).to_dict())})
                 log.info("trees %s: eğitim aralığı dışında en az bir özniteliği olan test satırı %%%.1f", sname,
                          100 * oor[-1]["share_rows_any_feature_outside"])
-    save(pd.DataFrame(rows), "trees", log)
-    save(pd.DataFrame(oor), "out_of_range", log)
+    R, O = pd.DataFrame(rows), pd.DataFrame(oor)
+    if TREE_SPLITS:                       # yalnız bir bölünme yeniden çalıştırıldıysa diğerinin önceki sonuçlarını koru
+        for name, new in (("trees", R), ("out_of_range", O)):
+            f = OUT / f"{name}.csv"
+            if f.exists():
+                old = pd.read_csv(f)
+                old = old[(old["split"] != "split") & ~old["split"].isin(new["split"].unique())]   # yinelenen başlık satırlarını at
+                for c in old.columns:
+                    if c not in ("split", "target", "model", "top_features"):
+                        old[c] = pd.to_numeric(old[c], errors="coerce")
+                new = pd.concat([old, new], ignore_index=True)
+            if name == "trees":
+                R = new
+            else:
+                O = new
+    # LR - ağaç farkları için Holm düzeltmesi (her bölünme kendi ailesi içinde)
+    R["p_holm"] = np.nan
+    for sp, g in R[R.p.notna()].groupby("split"):
+        R.loc[g.index, "p_holm"] = holm(g.p.to_numpy())
+    save(R, "trees", log)
+    save(O, "out_of_range", log)
 
 
 def sec_threshold(cfg, F, feats, log, boot):
@@ -711,7 +748,11 @@ SECTIONS = {"select": sec_select, "early": sec_early, "sig": sec_sig, "sens": se
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--alt-features", help="alternatif bölünme öznitelik dosyası (09 çıktısı)")
+    ap.add_argument("--tree-splits", nargs="*", choices=["ana", "alt"])
     args = ap.parse_args()
+    global ALT_FEATURES, TREE_SPLITS
+    ALT_FEATURES, TREE_SPLITS = args.alt_features, args.tree_splits
     cfg = load_config()
     log = get_logger("11_revision", cfg)
     F, feats = load_features()
